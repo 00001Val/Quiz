@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthdayyy</title>
+
+<!--
+  WICHTIG!
+  Der Quellcode enthält keinerlei Hinweise oder ähnliches.
+  Dafür enthält er allerdings sämtliche Lösungen.
+  Deswegen sollte er am besten Geheim bleiben.
+  Aber das ist deine Entscheidung...
+-->
+
+<style>
+    * {box-sizing: border-box;}
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #101015;
+        color: #e8e5ee;
+        font-family: Georgia, serif;
+        overflow: hidden;}
+
+    body::before {
+        content: "";
+        position: fixed;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+            circle,
+            rgba(100, 75, 140, 0.13),
+            transparent 70%);
+        pointer-events: none;}
+
+    .container {
+        position: relative;
+        width: 90%;
+        max-width: 550px;
+        text-align: center;
+        padding: 45px 30px;
+        animation: appear 1.5s ease;}
+
+    .subtitle {
+        color: #827995;
+        font-size: 12px;
+        letter-spacing: 5px;
+        text-transform: uppercase;
+        margin-bottom: 35px;}
+
+    h1 {
+        font-size: 30px;
+        font-weight: normal;
+        letter-spacing: 1px;
+        margin-bottom: 35px;
+        line-height: 1.5;}
+
+    .question {
+        font-size: 19px;
+        line-height: 1.7;
+        color: #c9c4d2;
+        margin-bottom: 30px;}
+
+    input {
+        width: 100%;
+        padding: 15px;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #625875;
+        color: white;
+        font-size: 17px;
+        text-align: center;
+        outline: none;
+        font-family: Georgia, serif;
+        transition: border-color 0.3s;}
+
+    input:focus {border-color: #b19bd8;}
+
+    input::placeholder {color: #625e6b;}
+
+    button {
+        margin-top: 30px;
+        padding: 12px 35px;
+        background: transparent;
+        border: 1px solid #76658f;
+        color: #cfc5df;
+        font-family: Georgia, serif;
+        font-size: 14px;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: 0.3s;}
+
+    button:hover {
+        background: rgba(130, 105, 165, 0.15);
+        border-color: #b19bd8;
+        color: white;}
+
+    #message {
+        min-height: 25px;
+        margin-top: 25px;
+        color: #a99abb;
+        font-size: 15px;}
+
+    .progress {
+        margin-top: 45px;
+        color: #625e6b;
+        font-size: 11px;
+        letter-spacing: 3px;}
+
+    @keyframes appear {
+        from {opacity: 0; transform: translateY(12px);}
+        to {opacity: 1; transform: translateY(0);}}
+
+    @media (max-width: 500px) {
+        h1 {font-size: 25px;}
+        .question {font-size: 17px;}}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="subtitle">Rätselzeit</div>
+
+    <h1>Happy Birthday!</h1>
+
+    <div class="question" id="question">
+        Nächste Frage... </div>
+
+    <input
+        type="text"
+        id="answer"
+        placeholder="Antwort eingeben..."
+        autocomplete="off">
+
+    <button onclick="checkAnswer()">BESTÄTIGEN</button>
+
+    <div id="message"></div>
+
+    <div class="progress" id="progress"></div>
+
+</div>
+
+<script>
+const questions = [
+    {question: "Welche Krone ist Waffe zugleich, schmückt den König im grünen Reich?", answer: "Geweih"},
+    {question: "So sehr du horchst, du hörst mich nicht, und rufst du mich, verschwinde ich.", answer: "Stille"},
+    {question: "Ich lebe Punkt für Punkt, beraube, beschenke, ich lebe Wurf für Wurf, entscheide, nie denke.", answer: "Würfel"},
+    {question: "Wer auf mir sitzt, muss Stellung erben, doch vorher muss ein andrer sterben.", answer: "Thron"},
+    {question: "Gefiedert fliege ich dahin, doch nie find ich ein Nest; treff ich auf dich, du armer Kerl, steht dein Ende fest.", answer: "Pfeil"},
+    {question: "Ich mache alles flach, auch Berge, die ganze Welt passt ins Geviert, ich trockne Flüsse aus, auch Meere, verloren geht, wer mich verliert.", answer: "Landkarte"}, 
+    {question: "Fragst du mich, frag ich zurück, auf Antwort wartest du lange, was du mir zurufst, ruf ich zurück, wobei ich nie anfange.", answer: "Echo"},
+    {question: "Ich bin das Ende und der Anfang vom Ende. Mich birgt die Hand nicht, aber die Hände.", answer: "E"},
+    {question: "Wo ich bin, ist's leer, wo ich fehl, ist's mehr.", answer: "Loch"},
+    {question: "Ich werde nicht älter, sondern gelber, wie sehr ich schmerzen kann, weißt du selber.", answer: "Zahn"},
+    {question: "Ich habe einen hellen Kopf, soch weder Arm noch Bein, in meiner Jugend bin ich lang, im Alter werd ich klein.", answer: "Kerze"},
+    {question: "Wer kaut schon an den Nägeln? Das ist doch eine Qual! Ich haue sie mit meinem Kopf, der ist aus festem Stahl.", answer: "Hammer"},
+    {question: "Welche Sichel sticht Freude ins Gesicht?", answer: "Lächeln"},
+    {question: "Sanft und duftend liebt man mich... bis zum Stich.", answer: "Rose"},
+    {question: "Die Zeut läuft, ohne umzukehren, in einem fort. Dennoch kommt Mai nach Juni an diesem Ort.", answer: "Wörterbuch"},
+    {question: "Zähne hab ich viele, schwarze und weiße, mit denen ich Singe, aber nie beiße.", answer: "Klavier"},
+    {question: "Ich berühr den Himmel, und die Erde auch, doch berühr ich dich, wars dein letzter Hauch.", answer: "Blitz"},
+    {question: "Wenn du mich brauchst, worfst du mich weg, ich halte dich fest, so treibst du nicht weg.", answer: "Anker"},
+    //{question: "", answer: ""},
+];
+
+let currentQuestion = 0;
+
+const questionElement = document.getElementById("question");
+const answerInput = document.getElementById("answer");
+const messageElement = document.getElementById("message");
+const progressElement = document.getElementById("progress");
+
+function showQuestion() {
+    questionElement.textContent =
+        questions[currentQuestion].question;
+    answerInput.value = "";
+    messageElement.textContent = "";
+    progressElement.textContent =
+        "FRAGE " + (currentQuestion + 1) +
+        " / " + questions.length;
+    answerInput.focus();}
+
+function checkAnswer() {
+    const userAnswer = answerInput.value
+        .trim()
+        .toLowerCase();
+    const correctAnswer = questions[currentQuestion].answer
+        .trim()
+        .toLowerCase();
+
+    if (userAnswer === "") {
+        messageElement.textContent =
+            "Bitte gebe eine Antwort ein";
+        return;}
+
+    if (userAnswer === correctAnswer) {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            messageElement.textContent =
+                "Korrekt! Weiter gehts!";
+            setTimeout(showQuestion, 1000);} 
+        else {
+            questionElement.textContent =
+                "Weitere Fragen folgen...";
+            answerInput.style.display = "none";
+            document.querySelector("button").style.display = "none";
+            messageElement.textContent =
+                "Das war erst der Anfang.";
+            progressElement.textContent =
+                "VORERST ALLE FRAGEN BEANTWORTET";}} 
+    else {
+        messageElement.textContent =
+            "Inkorrekte Antwort. Denk nochmal nach.";
+        answerInput.value = "";
+        answerInput.focus();}}
+  
+answerInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        checkAnswer();}});
+
+showQuestion();
+</script>
+</body>
+</html>
